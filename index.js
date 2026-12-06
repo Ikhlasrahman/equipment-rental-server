@@ -20,14 +20,20 @@ app.get("/test-db", async (req, res) => {
   res.send({ equipmentCount: count });
 });
 
-// Connect to the database first, then start listening
-connectDB()
-  .then(() => {
-    app.listen(port, () => {
-      console.log(`Server listening on http://localhost:${port}`);
+// Local development: connect to the database, then listen on a port.
+// On Vercel, the VERCEL variable is set and Vercel runs the exported app itself.
+if (!process.env.VERCEL) {
+  connectDB()
+    .then(() => {
+      app.listen(port, () => {
+        console.log(`Server listening on http://localhost:${port}`);
+      });
+    })
+    .catch((error) => {
+      console.error("❌ MongoDB connection failed:", error.message);
+      process.exit(1);
     });
-  })
-  .catch((error) => {
-    console.error("❌ MongoDB connection failed:", error.message);
-    process.exit(1);
-  });
+}
+
+// Vercel imports this to handle requests
+export default app;
