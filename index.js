@@ -1,14 +1,10 @@
 import express from "express";
 import cors from "cors";
-import { connectDB, collections } from "./db.js";
+import { connectDB } from "./db.js";
 import { verifyToken } from "./middlewares/verifyToken.js";
-import {
-  verifyRenter,
-  verifyOwner,
-  verifyAdmin,
-  verifyAnyRole,
-} from "./middlewares/verifyRole.js";
+import { verifyAnyRole } from "./middlewares/verifyRole.js";
 import equipmentRoutes from "./routes/equipment.js";
+import adminRoutes from "./routes/admin.js";
 
 const app = express();
 const port = process.env.PORT || 5001;
@@ -22,24 +18,25 @@ app.get("/", (req, res) => {
   res.send({ message: "Equipment Rental server is running" });
 });
 
-// Temporary test route: proves we can read from the database
-app.get("/test-db", async (req, res) => {
-  const count = await collections.equipment.countDocuments();
-  res.send({ equipmentCount: count });
-});
-
 // Any logged-in user: who am I?
 app.get("/users/me", verifyToken, verifyAnyRole, (req, res) => {
   res.send(req.user);
 });
 
-// Route groups: every path in equipment.js starts with /equipment
+// Route groups: every path in equipment.js starts with /equipment, and so on
 app.use("/equipment", equipmentRoutes);
+app.use("/admin", adminRoutes);
 
-// Temporary role tests (we delete these in Phase 5)
-app.get("/test/renter", verifyToken, verifyRenter, (req, res) => res.send({ ok: "renter", user: req.user }));
-app.get("/test/owner", verifyToken, verifyOwner, (req, res) => res.send({ ok: "owner", user: req.user }));
-app.get("/test/admin", verifyToken, verifyAdmin, (req, res) => res.send({ ok: "admin", user: req.user }));
+// No route matched: answer with JSON instead of Express's HTML page
+app.use((req, res) => {
+  res.status(404).send({ message: `Not found: ${req.method} ${req.path}` });
+});
+
+// Something threw an error: log it, answer with JSON
+app.use((error, req, res, next) => {
+  console.error(error);
+  res.status(error.status || 500).send({ message: error.expose ? error.message : "Server error" });
+});
 
 // Local development: connect to the database, then listen on a port.
 // On Vercel, the VERCEL variable is set and Vercel runs the exported app itself.
