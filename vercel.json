@@ -1,0 +1,3 @@
+{
+  "crons": [{ "path": "/cron/complete-bookings", "schedule": "0 0 * * *" }]
+}
