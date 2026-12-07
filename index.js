@@ -8,6 +8,7 @@ import {
   verifyAdmin,
   verifyAnyRole,
 } from "./middlewares/verifyRole.js";
+import equipmentRoutes from "./routes/equipment.js";
 
 const app = express();
 const port = process.env.PORT || 5001;
@@ -31,6 +32,9 @@ app.get("/test-db", async (req, res) => {
 app.get("/users/me", verifyToken, verifyAnyRole, (req, res) => {
   res.send(req.user);
 });
+
+// Route groups: every path in equipment.js starts with /equipment
+app.use("/equipment", equipmentRoutes);
 
 // Temporary role tests (we delete these in Phase 5)
 app.get("/test/renter", verifyToken, verifyRenter, (req, res) => res.send({ ok: "renter", user: req.user }));
