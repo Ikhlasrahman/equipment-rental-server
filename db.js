@@ -17,6 +17,8 @@ export const collections = {
   bookings: db.collection("bookings"),
   favorites: db.collection("favorites"),
   payments: db.collection("payments"),
+  sessions: db.collection("session"), // BetterAuth logins
+  accounts: db.collection("account"), // BetterAuth password / Google links
 };
 
 export async function connectDB() {
